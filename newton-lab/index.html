@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newton's Second Law Lab</title>
+<style>
+/* Layout: navy header with case tabs; left = two cart lanes + speed-time graph; right = the worksheet questions for the open case */
+:root{
+  --bg:#edf4fb; --card:#ffffff; --ink:#17304a; --muted:#5a6b7d; --line:#cfdbe8;
+  --navy:#102c4b; --a:#1f6fd1; --b:#d9541e; --ok:#1f8a4c; --bad:#c0392b; --force:#17304a;
+  --block:#fff6d6; --track:#9fb2c6; --tab:#dbe7f3;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1720; --card:#18232f; --ink:#e3ecf5; --muted:#9db0c3; --line:#2c3c4d;
+  --navy:#0a1a2c; --a:#5aa2f5; --b:#f2864f; --ok:#4cc483; --bad:#f07264; --force:#e3ecf5;
+  --block:#3a3520; --track:#4b5f73; --tab:#22303e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1720; --card:#18232f; --ink:#e3ecf5; --muted:#9db0c3; --line:#2c3c4d;
+  --navy:#0a1a2c; --a:#5aa2f5; --b:#f2864f; --ok:#4cc483; --bad:#f07264; --force:#e3ecf5;
+  --block:#3a3520; --track:#4b5f73; --tab:#22303e; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Arial,Helvetica,sans-serif}
+header{background:var(--navy);color:#fff;padding:8px max(16px,2vw);display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(20px,2.4vw,28px)}
+header small{opacity:.8;font-size:15px}
+.hdr-btns{display:flex;gap:8px}
+.hdr-btns button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+nav.tabs{display:flex;gap:6px;padding:10px max(16px,2vw) 0;flex-wrap:wrap}
+nav.tabs button{border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--tab);font-size:clamp(16px,1.6vw,20px);padding:10px 20px}
+nav.tabs button.active{background:var(--card);color:var(--ink);box-shadow:0 -2px 0 var(--a) inset}
+.wrap{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(290px,1fr);gap:14px;padding:0 max(16px,2vw) 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.bench{border-top-left-radius:0;padding:12px 14px;display:grid;gap:8px}
+.goal{margin:0;font-size:clamp(16px,1.5vw,19px)}
+.goal b{color:var(--a)}
+.lane{border:1px solid var(--line);border-radius:12px;padding:6px 10px 2px}
+.lane-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.lane-name{font-weight:700;font-size:20px;min-width:70px}
+.laneA .lane-name{color:var(--a)} .laneB .lane-name{color:var(--b)}
+.step{display:inline-flex;align-items:center;gap:6px;font-size:17px}
+.step .lbl{color:var(--muted)}
+.step button{width:36px;height:36px;padding:0;border-radius:10px;font-size:22px;line-height:1}
+.step output{font-weight:700;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.meters{display:flex;gap:12px;margin-left:auto;font-variant-numeric:tabular-nums;font-size:16px}
+.meters span{white-space:nowrap}
+.meters b{font-size:19px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding-top:2px}
+button{font:700 17px Arial,Helvetica,sans-serif;border:1px solid var(--line);border-radius:999px;padding:10px 20px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--a);border-color:var(--a);color:#fff;font-size:20px;padding:12px 30px}
+.toggle{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:16px}
+.toggle input{width:20px;height:20px}
+#result{margin:0;min-height:1.5em;text-align:center;font-weight:700;font-size:clamp(17px,1.7vw,21px)}
+.graph-wrap{border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.graph-wrap h3{margin:0 0 2px;font-size:16px;color:var(--muted);font-weight:700}
+aside{padding:14px 16px;display:flex;flex-direction:column;gap:12px;align-self:start}
+aside h2{margin:0;font-size:clamp(19px,1.8vw,23px)}
+aside .case-title{margin:0;color:var(--muted);font-size:16px}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.q p{margin:0;font-weight:700}
+.q .qid{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:0 8px;margin-right:6px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choices button{flex:1 1 120px;border-radius:12px}
+.choices button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.choices button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{width:100%;min-height:62px;font:17px Arial,Helvetica,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.fb{margin:0;font-size:16px;font-weight:400 !important}
+.fb.good{color:var(--ok)} .fb.bad{color:var(--bad)}
+.model{margin:0;font-size:16px;font-weight:400 !important;background:var(--bg);border-left:4px solid var(--ok);padding:6px 10px;border-radius:6px}
+.small-btn{font-size:15px;padding:7px 14px;justify-self:start}
+.note{font-size:14px;color:var(--muted);margin:0}
+#qs{display:grid;gap:10px}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.meters{margin-left:0}}
+@media (max-width:560px){body{font-size:16px}.step button{width:34px;height:34px}.meters{gap:10px;font-size:15px;flex-wrap:wrap}.lane-name{min-width:0}.meters b{font-size:16px}button.primary{padding:10px 22px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Newton's Second Law Lab</h1>
+    <small>Grade 8 Science · Lesson 1: Newton's Laws of Motion · Acceleration Law</small>
+  </div>
+  <div class="hdr-btns">
+    <button id="fs" type="button" title="Full screen (F)">⛶ Full screen</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Lab case">
+  <button id="tab1" class="active" role="tab" aria-selected="true">First Case · Changing force</button>
+  <button id="tab2" role="tab" aria-selected="false">Second Case · Changing mass</button>
+</nav>
+
+<div class="wrap">
+  <section class="card bench" aria-label="Simulation">
+    <p class="goal" id="goal"></p>
+
+    <div class="lane laneA" id="laneA"></div>
+    <div class="lane laneB" id="laneB"></div>
+
+    <div class="controls">
+      <button id="go" class="primary" type="button">▶ Start</button>
+      <button id="reset" type="button">↺ Reset</button>
+      <button id="setup" type="button" title="Put back the forces and masses from the worksheet figure">Figure setup</button>
+      <label class="toggle"><input type="checkbox" id="slow"> Slow motion</label>
+      <label class="toggle"><input type="checkbox" id="dots" checked> Mark every 0.5 s</label>
+    </div>
+    <p id="result" aria-live="polite"></p>
+
+    <div class="graph-wrap">
+      <h3>Speed–time graph</h3>
+      <svg id="graph" viewBox="0 0 1000 210" role="img" aria-label="Speed against time for both carts"></svg>
+    </div>
+  </section>
+
+  <aside class="card" aria-label="Questions">
+    <h2>Q1. Study the simulation, then answer</h2>
+    <p class="case-title" id="caseTitle"></p>
+    <div id="qs"></div>
+    <p class="note">Ideal model: no friction. Only the load on the cart counts as its mass.</p>
+  </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const DIST=10;                         // finish line in metres
+const X0=170, PX=70;                   // track: 0 m at x=170, 10 m at x=870
+const CART_W=130;
+
+const CASES={
+  1:{presets:{A:{F:2,m:1},B:{F:4,m:1}},
+     goal:'Same mass (<b>1 kg</b>), different force. Press <b>Start</b>: which cart speeds up more quickly?',
+     title:'First Case: same mass, different net force',
+     qs:[
+       {id:'A',type:'choice',text:"In which case did the cart's speed increase more quickly?",
+        options:['Case of 2 N','Case of 4 N'],answer:1,
+        good:'Correct! With the same mass, the bigger force (4 N) gives the bigger acceleration.',
+        bad:'Not quite. Run the race again and look at the speed readouts and the graph.'},
+       {id:'B',type:'open',text:'What relationship can you conclude between the net force and acceleration?',
+        model:'When the mass is constant, acceleration increases as the net force increases. Acceleration is directly proportional to the net force (double the force → double the acceleration).'}
+     ]},
+  2:{presets:{A:{F:4,m:1},B:{F:4,m:3}},
+     goal:'Same force (<b>4 N</b>), different mass. Press <b>Start</b>: which cart accelerates more?',
+     title:'Second Case: same net force, different mass',
+     qs:[
+       {id:'C',type:'choice',text:'Which cart accelerated more?',
+        options:['Case of 1 kg','Case of 3 kg'],answer:0,
+        good:'Correct! With the same force, the smaller mass (1 kg) gets the bigger acceleration.',
+        bad:'Not quite. Run the race again and compare the acceleration readouts.'},
+       {id:'D',type:'open',text:'How does increasing mass affect acceleration?',
+        model:'When the force is constant, increasing the mass decreases the acceleration. Acceleration is inversely proportional to mass (triple the mass → one third of the acceleration).'}
+     ]}
+};
+
+// per-case saved answers so switching tabs keeps student work
+const answers={A:null,B:'',C:null,D:'',shown:{}};
+
+let curCase=1, running=false, done=false, t=0, last=null, tMaxGraph=4;
+const lanes={A:{F:2,m:1,x:0,v:0,fin:null,marks:[],pts:[]},B:{F:4,m:1,x:0,v:0,fin:null,marks:[],pts:[]}};
+
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e}
+function txt(tag,attrs,s,parent){const e=mk(tag,attrs,parent);e.textContent=s;return e}
+
+/* ---------- build lanes ---------- */
+function buildLane(key){
+  const el=$('lane'+key), color=key==='A'?'var(--a)':'var(--b)';
+  el.innerHTML=`<div class="lane-top">
+    <span class="lane-name">Cart ${key}</span>
+    <span class="step"><span class="lbl">Force</span>
+      <button type="button" data-k="${key}" data-p="F" data-d="-1" aria-label="Less force on cart ${key}">−</button>
+      <output id="F${key}"></output>
+      <button type="button" data-k="${key}" data-p="F" data-d="1" aria-label="More force on cart ${key}">+</button></span>
+    <span class="step"><span class="lbl">Mass</span>
+      <button type="button" data-k="${key}" data-p="m" data-d="-1" aria-label="Less mass on cart ${key}">−</button>
+      <output id="m${key}"></output>
+      <button type="button" data-k="${key}" data-p="m" data-d="1" aria-label="More mass on cart ${key}">+</button></span>
+    <span class="meters">
+      <span>Speed <b id="v${key}">0.0</b> m/s</span>
+      <span>Time <b id="t${key}">0.0</b> s</span>
+      <span>Accel. <b id="a${key}">–</b> m/s²</span>
+    </span></div>`;
+  const svg=mk('svg',{viewBox:'0 12 1000 193',role:'img','aria-label':`Cart ${key} on a 10 metre track`},el);
+  mk('defs',{},svg).innerHTML=`<marker id="head${key}" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--force)"/></marker>`;
+  // ground + ticks + finish
+  mk('line',{x1:0,y1:172,x2:1000,y2:172,stroke:'var(--ink)','stroke-width':4},svg);
+  for(let m=0;m<=DIST;m++){
+    const x=X0+m*PX;
+    mk('line',{x1:x,x2:x,y1:172,y2:m%5?182:188,stroke:'var(--track)','stroke-width':3},svg);
+    if(m%2===0||m===DIST) txt('text',{x,y:203,'text-anchor':'middle','font-size':16,fill:'var(--muted)'},m+' m',svg);
+  }
+  const fx=X0+DIST*PX;
+  mk('line',{x1:fx,x2:fx,y1:20,y2:172,stroke:'var(--muted)','stroke-width':3,'stroke-dasharray':'8 6'},svg);
+  const flag=mk('g',{transform:`translate(${fx},20)`},svg);
+  mk('rect',{x:0,y:0,width:34,height:22,fill:color},flag);
+  txt('text',{x:40,y:17,'font-size':16,fill:'var(--muted)','font-weight':700},'Finish',flag);
+  mk('g',{id:'marks'+key},svg);
+  const cart=mk('g',{id:'cart'+key},svg);
+  mk('g',{id:'load'+key},cart);
+  mk('rect',{x:-CART_W,y:106,width:CART_W,height:44,rx:12,fill:'var(--card)',stroke:color,'stroke-width':5},cart);
+  mk('circle',{cx:-CART_W+30,cy:156,r:14,fill:'var(--card)',stroke:color,'stroke-width':5},cart);
+  mk('circle',{cx:-30,cy:156,r:14,fill:'var(--card)',stroke:color,'stroke-width':5},cart);
+  mk('line',{id:'arrow'+key,x1:8,y1:128,x2:60,y2:128,stroke:'var(--force)','stroke-width':12,'marker-end':`url(#head${key})`},cart);
+  txt('text',{id:'flbl'+key,x:10,y:110,'font-size':24,'font-weight':700,fill:'var(--force)'},'',cart);
+}
+
+function drawLoad(key){
+  const g=$('load'+key); g.replaceChildren();
+  const m=lanes[key].m, blocks=[];
+  for(let i=0;i<Math.floor(m/2);i++)blocks.push(2);
+  if(m%2)blocks.push(1);
+  let y=106;
+  blocks.forEach(b=>{
+    const h=30,w=b===2?96:76; y-=h;
+    mk('rect',{x:-CART_W/2-w/2,y,width:w,height:h,rx:6,fill:'var(--block)',stroke:'var(--ink)','stroke-width':3},g);
+    txt('text',{x:-CART_W/2,y:y+22,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'var(--ink)'},b+' kg',g);
+  });
+}
+
+function drawLane(key){
+  const L=lanes[key];
+  $('F'+key).textContent=L.F+' N';
+  $('m'+key).textContent=L.m+' kg';
+  const front=X0+Math.min(L.x,DIST)*PX;
+  $('cart'+key).setAttribute('transform',`translate(${front},0)`);
+  const len=14+L.F*12;
+  const arr=$('arrow'+key); arr.setAttribute('x2',8+len);
+  const showArrow=L.fin===null;
+  arr.style.display=showArrow?'':'none';
+  const lbl=$('flbl'+key); lbl.textContent=L.F+' N'; lbl.style.display=showArrow?'':'none';
+  $('v'+key).textContent=L.v.toFixed(1);
+  const tt=L.fin!==null?L.fin:t;
+  $('t'+key).textContent=tt.toFixed(1);
+  $('a'+key).textContent=(t>0||L.fin!==null)?(L.F/L.m).toFixed(2):'–';
+  const mg=$('marks'+key); mg.replaceChildren();
+  if($('dots').checked) L.marks.forEach(x=>mk('circle',{cx:X0+x*PX,cy:172,r:7,fill:key==='A'?'var(--a)':'var(--b)',stroke:'var(--card)','stroke-width':2},mg));
+}
+
+/* ---------- graph ---------- */
+const G={l:70,r:980,t:12,b:170};
+function vMaxGraph(){return Math.max(...['A','B'].map(k=>Math.sqrt(2*lanes[k].F/lanes[k].m*DIST)))}
+function niceMax(v){const steps=[2,4,5,6,8,10,12,15,16,20];return steps.find(s=>s>=v)||Math.ceil(v)}
+function finishTime(k){return Math.sqrt(2*DIST/(lanes[k].F/lanes[k].m))}
+function drawGraph(){
+  const svg=$('graph'); svg.replaceChildren();
+  const vMax=niceMax(vMaxGraph()*1.05), tMax=tMaxGraph;
+  const gx=s=>G.l+s/tMax*(G.r-G.l), gy=v=>G.b-v/vMax*(G.b-G.t);
+  const tStep=tMax<=6?1:2, vStep=vMax<=8?2:(vMax<=16?4:5);
+  for(let s=0;s<=tMax+1e-9;s+=tStep){
+    mk('line',{x1:gx(s),x2:gx(s),y1:G.t,y2:G.b,stroke:'var(--line)','stroke-width':1.5},svg);
+    txt('text',{x:gx(s),y:G.b+20,'text-anchor':'middle','font-size':15,fill:'var(--muted)'},s,svg);
+  }
+  for(let v=0;v<=vMax+1e-9;v+=vStep){
+    mk('line',{x1:G.l,x2:G.r,y1:gy(v),y2:gy(v),stroke:'var(--line)','stroke-width':1.5},svg);
+    txt('text',{x:G.l-8,y:gy(v)+5,'text-anchor':'end','font-size':15,fill:'var(--muted)'},v,svg);
+  }
+  mk('line',{x1:G.l,x2:G.l,y1:G.t,y2:G.b,stroke:'var(--ink)','stroke-width':2.5},svg);
+  mk('line',{x1:G.l,x2:G.r,y1:G.b,y2:G.b,stroke:'var(--ink)','stroke-width':2.5},svg);
+  txt('text',{x:(G.l+G.r)/2,y:207,'text-anchor':'middle','font-size':15,fill:'var(--muted)'},'Time (s)',svg);
+  txt('text',{x:16,y:(G.t+G.b)/2,'text-anchor':'middle','font-size':15,fill:'var(--muted)',transform:`rotate(-90 16 ${(G.t+G.b)/2})`},'Speed (m/s)',svg);
+  ['A','B'].forEach(k=>{
+    const L=lanes[k]; if(L.pts.length<2)return;
+    const c=k==='A'?'var(--a)':'var(--b)';
+    mk('polyline',{points:L.pts.map(p=>gx(p[0]).toFixed(1)+','+gy(p[1]).toFixed(1)).join(' '),fill:'none',stroke:c,'stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+    const p=L.pts[L.pts.length-1];
+    txt('text',{x:Math.min(gx(p[0])+8,G.r-70),y:gy(p[1])-8,'font-size':17,'font-weight':700,fill:c},'Cart '+k,svg);
+  });
+}
+
+/* ---------- run ---------- */
+function resetRun(){
+  running=false;done=false;t=0;last=null;
+  for(const k in lanes){Object.assign(lanes[k],{x:0,v:0,fin:null,marks:[],pts:[[0,0]]})}
+  tMaxGraph=Math.max(2,Math.ceil(Math.max(finishTime('A'),finishTime('B'))));
+  $('go').textContent='▶ Start';
+  $('result').textContent='';
+  ['A','B'].forEach(drawLane);drawGraph();lockSteppers(false);
+}
+function lockSteppers(on){document.querySelectorAll('.step button').forEach(b=>b.disabled=on)}
+function frame(ts){
+  if(!running)return;
+  if(last===null)last=ts;
+  let dt=Math.min(0.05,(ts-last)/1000)*($('slow').checked?0.35:1); last=ts;
+  const t0=t; t+=dt;
+  let allDone=true;
+  for(const k in lanes){
+    const L=lanes[k]; if(L.fin!==null)continue;
+    const a=L.F/L.m, tf=finishTime(k);
+    const tt=Math.min(t,tf);
+    L.x=0.5*a*tt*tt; L.v=a*tt;
+    // half-second marks crossed during this frame
+    for(let s=Math.floor(t0/0.5)+1;s*0.5<=tt+1e-9;s++){const ts2=s*0.5;if(ts2>t0)L.marks.push(0.5*a*ts2*ts2)}
+    L.pts.push([tt,L.v]);
+    if(t>=tf){L.fin=tf;L.x=DIST;L.v=a*tf}else allDone=false;
+  }
+  ['A','B'].forEach(drawLane);drawGraph();
+  if(allDone){finish();return}
+  requestAnimationFrame(frame);
+}
+function finish(){
+  running=false;done=true;
+  $('go').textContent='▶ Run again';
+  const A=lanes.A,B=lanes.B, aA=A.F/A.m, aB=B.F/B.m;
+  let msg;
+  if(Math.abs(aA-aB)<1e-9) msg=`Same acceleration (${aA.toFixed(2)} m/s²): both carts finished together in ${A.fin.toFixed(1)} s.`;
+  else{const w=aA>aB?'A':'B',o=w==='A'?'B':'A';
+    msg=`Cart ${w} accelerated more (${(lanes[w].F/lanes[w].m).toFixed(2)} vs ${(lanes[o].F/lanes[o].m).toFixed(2)} m/s²) and reached 10 m first: ${lanes[w].fin.toFixed(1)} s vs ${lanes[o].fin.toFixed(1)} s.`}
+  $('result').textContent=msg;
+}
+function start(){
+  if(running){running=false;$('go').textContent='▶ Continue';return}
+  if(done)resetRun();
+  running=true;last=null;lockSteppers(true);$('go').textContent='⏸ Pause';
+  requestAnimationFrame(frame);
+}
+
+/* ---------- questions ---------- */
+function renderQs(){
+  const C=CASES[curCase], box=$('qs'); box.replaceChildren();
+  $('caseTitle').textContent=C.title;
+  C.qs.forEach(q=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<p><span class="qid">${q.id}</span>${q.text}</p>`;
+    if(q.type==='choice'){
+      const ch=document.createElement('div'); ch.className='choices';
+      const fb=document.createElement('p'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+      q.options.forEach((o,i)=>{
+        const b=document.createElement('button'); b.type='button'; b.textContent=o;
+        b.onclick=()=>{answers[q.id]=i;paint()};
+        ch.append(b);
+      });
+      function paint(){
+        const sel=answers[q.id];
+        [...ch.children].forEach((b,i)=>{b.classList.toggle('right',sel===i&&i===q.answer);b.classList.toggle('wrong',sel===i&&i!==q.answer)});
+        if(sel===null){fb.textContent='';fb.className='fb'}
+        else if(sel===q.answer){fb.textContent='✓ '+q.good;fb.className='fb good'}
+        else{fb.textContent='✗ '+q.bad;fb.className='fb bad'}
+      }
+      d.append(ch,fb);paint();
+    }else{
+      const ta=document.createElement('textarea'); ta.placeholder='Type your answer here…'; ta.value=answers[q.id];
+      ta.oninput=()=>answers[q.id]=ta.value;
+      ta.setAttribute('aria-label','Answer '+q.id);
+      const btn=document.createElement('button'); btn.type='button'; btn.className='small-btn';
+      const model=document.createElement('p'); model.className='model'; model.textContent=q.model;
+      const set=()=>{const s=!!answers.shown[q.id];model.hidden=!s;btn.textContent=s?'Hide model answer':'Check with model answer'};
+      btn.onclick=()=>{answers.shown[q.id]=!answers.shown[q.id];set()};
+      d.append(ta,btn,model);set();
+    }
+    box.append(d);
+  });
+}
+
+function loadCase(n){
+  curCase=n;
+  $('tab1').classList.toggle('active',n===1);$('tab2').classList.toggle('active',n===2);
+  $('tab1').setAttribute('aria-selected',n===1);$('tab2').setAttribute('aria-selected',n===2);
+  $('goal').innerHTML=CASES[n].goal;
+  applyPreset();renderQs();
+}
+function applyPreset(){
+  const p=CASES[curCase].presets;
+  for(const k in p){lanes[k].F=p[k].F;lanes[k].m=p[k].m;drawLoad(k)}
+  resetRun();
+}
+
+/* ---------- wire up ---------- */
+buildLane('A');buildLane('B');
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{
+  const L=lanes[b.dataset.k],p=b.dataset.p,d=+b.dataset.d;
+  if(p==='F')L.F=Math.max(1,Math.min(8,L.F+d));else{L.m=Math.max(1,Math.min(6,L.m+d));drawLoad(b.dataset.k)}
+  resetRun();
+});
+$('go').onclick=start;
+$('reset').onclick=resetRun;
+$('setup').onclick=applyPreset;
+$('dots').onchange=()=>['A','B'].forEach(drawLane);
+$('tab1').onclick=()=>loadCase(1);
+$('tab2').onclick=()=>loadCase(2);
+$('fs').onclick=()=>{
+  try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}
+};
+document.addEventListener('keydown',e=>{
+  const tag=e.target.tagName;
+  if(tag==='TEXTAREA'||tag==='INPUT')return;
+  if(e.key===' '&&tag!=='BUTTON'){e.preventDefault();start()}
+  else if(e.key==='r'||e.key==='R')resetRun();
+  else if(e.key==='f'||e.key==='F')$('fs').click();
+  else if(e.key==='1')loadCase(1);
+  else if(e.key==='2')loadCase(2);
+});
+loadCase(1);
+</script>
+</body>
+</html>
